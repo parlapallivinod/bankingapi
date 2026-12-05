@@ -1,7 +1,7 @@
 package in.rgukt.r081247.bankingapi.model.converter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import in.rgukt.r081247.bankingapi.exception.BankingException;
 import in.rgukt.r081247.bankingapi.model.CustomHeader;
 import org.slf4j.Logger;
@@ -36,7 +36,7 @@ public class CustomHeaderConverter implements Converter<String, CustomHeader> {
                 LOGGER.warn("'customHeader' Header Validation Failed: " + error);
                 throw new BankingException("'customHeader' Header Validation Failed");
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             LOGGER.warn("'customHeader' Header Validation Failed: " + e.getMessage());
             throw new BankingException("'customHeader' Header Validation Failed");
         }

@@ -7,15 +7,16 @@ import in.rgukt.r081247.bankingapi.model.TransactionStatus;
 import in.rgukt.r081247.bankingapi.model.TransactionType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 
 import jakarta.transaction.Transactional;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.util.Map;
 
@@ -24,12 +25,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Transactional
+@AutoConfigureRestTestClient
 public class TransactionControllerIntegrationTests {
     @LocalServerPort
     private int PORT;
 
     @Autowired
-    private TestRestTemplate template;
+    private RestTestClient template;
 
     @Test
     public void testPerformTransactionInvalidUser() {
@@ -42,12 +44,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(100L);
         transaction.setType(TransactionType.DEPOSIT);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
 
         Exception exception = assertThrows(Exception.class, () -> {
-            ResponseEntity < Transaction > response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-            System.out.println("Response Status: " + response.getStatusCodeValue());
-            System.out.println("Response Body: " + response.getBody());
+
+            EntityExchangeResult<Transaction> response = template.post()
+                    .uri(url)
+                    .headers(hrs -> {hrs.addAll(headers);})
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(transaction)
+                    .exchange()
+                    .expectBody(Transaction.class)
+                    .returnResult();
+            System.out.println("Response Status: " + response.getStatus().value());
+            System.out.println("Response Body: " + response.getResponseBody());
         });
         System.out.println("Exception: " + exception);
         assertThat(exception).isNotNull();
@@ -64,12 +73,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(0L);
         transaction.setType(TransactionType.DEPOSIT);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Request Parameters Validation Error");
+
+        EntityExchangeResult<ErrorResponse> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(ErrorResponse.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Request Parameters Validation Error");
     }
 
     @Test
@@ -83,12 +99,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(-100L);
         transaction.setType(TransactionType.DEPOSIT);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Request Parameters Validation Error");
+
+        EntityExchangeResult<ErrorResponse> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(ErrorResponse.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Request Parameters Validation Error");
     }
 
     @Test
@@ -102,12 +125,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(100L);
         transaction.setType(null);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Request Parameters Validation Error");
+
+        EntityExchangeResult<ErrorResponse> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(ErrorResponse.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Request Parameters Validation Error");
     }
 
     @Test
@@ -121,12 +151,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(100L);
         transaction.setType(TransactionType.DEPOSIT);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
     }
 
     @Test
@@ -143,12 +180,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername("user12");
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
     }
 
     @Test
@@ -165,12 +209,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername("user10");
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Banking Error");
+
+        EntityExchangeResult<ErrorResponse> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(ErrorResponse.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Banking Error");
     }
 
     @Test
@@ -184,12 +235,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(100L);
         transaction.setType(TransactionType.WITHDRAW);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
     }
 
     @Test
@@ -203,12 +261,19 @@ public class TransactionControllerIntegrationTests {
         Transaction transaction = new Transaction();
         transaction.setAmount(100000L);
         transaction.setType(TransactionType.WITHDRAW);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.FAILURE);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.FAILURE);
     }
 
     @Test
@@ -225,12 +290,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername("user12");
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.SUCCESS);
     }
 
     @Test
@@ -247,12 +319,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername("user12");
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<Transaction> response = template.exchange(url, HttpMethod.POST, entity, Transaction.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(201);
-        assertThat(response.getBody().getStatus()).isEqualTo(TransactionStatus.FAILURE);
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(201);
+        assertThat(response.getResponseBody().getStatus()).isEqualTo(TransactionStatus.FAILURE);
     }
 
     @Test
@@ -269,12 +348,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername("user10");
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Banking Error");
+
+        EntityExchangeResult<Transaction> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(Transaction.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Banking Error");
     }
 
     @Test
@@ -291,12 +377,19 @@ public class TransactionControllerIntegrationTests {
         User toUser = new User();
         toUser.setUsername(username);
         transaction.setToUser(toUser);
-        HttpEntity<Transaction> entity = new HttpEntity<>(transaction, headers);
-        ResponseEntity<ErrorResponse> response = template.exchange(url, HttpMethod.POST, entity, ErrorResponse.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
-        assertThat(response.getStatusCodeValue()).isEqualTo(400);
-        assertThat(response.getBody().getMessage()).isEqualTo("Banking Error");
+
+        EntityExchangeResult<ErrorResponse> response = template.post()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(transaction)
+                .exchange()
+                .expectBody(ErrorResponse.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
+        assertThat(response.getStatus().value()).isEqualTo(400);
+        assertThat(response.getResponseBody().getMessage()).isEqualTo("Banking Error");
     }
 
     @Test
@@ -308,13 +401,17 @@ public class TransactionControllerIntegrationTests {
         String password = "password13";
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(username, password);
-        HttpEntity<Object> entity = new HttpEntity<>(null, headers);
 
-        ResponseEntity<Object> response = template.exchange(url, HttpMethod.GET, entity, Object.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
+        EntityExchangeResult<Object> response = template.get()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .exchange()
+                .expectBody(Object.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
 
-        assertThat(response.getStatusCodeValue()).isEqualTo(401);
+        assertThat(response.getStatus().value()).isEqualTo(401);
     }
 
     @Test
@@ -326,18 +423,22 @@ public class TransactionControllerIntegrationTests {
         String password = "password14";
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(username, password);
-        HttpEntity<Object> entity = new HttpEntity<>(null, headers);
 
-        ResponseEntity<Map> response = template.exchange(url, HttpMethod.GET, entity, Map.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
+        EntityExchangeResult<Map> response = template.get()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .exchange()
+                .expectBody(Map.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
 
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().get("totalTransactions")).isEqualTo(3);
-        assertThat(response.getBody().get("pageSize")).isEqualTo(10);
-        assertThat(response.getBody().get("totalPages")).isEqualTo(1);
-        assertThat(response.getBody().get("pageNumber")).isEqualTo(0);
-        assertThat(response.getBody().get("numberOfTransactions")).isEqualTo(3);
+        assertThat(response.getStatus().value()).isEqualTo(200);
+        assertThat(response.getResponseBody().get("totalTransactions")).isEqualTo(3);
+        assertThat(response.getResponseBody().get("pageSize")).isEqualTo(10);
+        assertThat(response.getResponseBody().get("totalPages")).isEqualTo(1);
+        assertThat(response.getResponseBody().get("pageNumber")).isEqualTo(0);
+        assertThat(response.getResponseBody().get("numberOfTransactions")).isEqualTo(3);
     }
 
     @Test
@@ -349,18 +450,22 @@ public class TransactionControllerIntegrationTests {
         String password = "password14";
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(username, password);
-        HttpEntity<Object> entity = new HttpEntity<>(null, headers);
 
-        ResponseEntity<Map> response = template.exchange(url, HttpMethod.GET, entity, Map.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
+        EntityExchangeResult<Map> response = template.get()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .exchange()
+                .expectBody(Map.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
 
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().get("totalTransactions")).isEqualTo(3);
-        assertThat(response.getBody().get("pageSize")).isEqualTo(2);
-        assertThat(response.getBody().get("totalPages")).isEqualTo(2);
-        assertThat(response.getBody().get("pageNumber")).isEqualTo(0);
-        assertThat(response.getBody().get("numberOfTransactions")).isEqualTo(2);
+        assertThat(response.getStatus().value()).isEqualTo(200);
+        assertThat(response.getResponseBody().get("totalTransactions")).isEqualTo(3);
+        assertThat(response.getResponseBody().get("pageSize")).isEqualTo(2);
+        assertThat(response.getResponseBody().get("totalPages")).isEqualTo(2);
+        assertThat(response.getResponseBody().get("pageNumber")).isEqualTo(0);
+        assertThat(response.getResponseBody().get("numberOfTransactions")).isEqualTo(2);
     }
 
     @Test
@@ -372,18 +477,22 @@ public class TransactionControllerIntegrationTests {
         String password = "password14";
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(username, password);
-        HttpEntity<Object> entity = new HttpEntity<>(null, headers);
 
-        ResponseEntity<Map> response = template.exchange(url, HttpMethod.GET, entity, Map.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
+        EntityExchangeResult<Map> response = template.get()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .exchange()
+                .expectBody(Map.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
 
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().get("totalTransactions")).isEqualTo(3);
-        assertThat(response.getBody().get("pageSize")).isEqualTo(2);
-        assertThat(response.getBody().get("totalPages")).isEqualTo(2);
-        assertThat(response.getBody().get("pageNumber")).isEqualTo(1);
-        assertThat(response.getBody().get("numberOfTransactions")).isEqualTo(1);
+        assertThat(response.getStatus().value()).isEqualTo(200);
+        assertThat(response.getResponseBody().get("totalTransactions")).isEqualTo(3);
+        assertThat(response.getResponseBody().get("pageSize")).isEqualTo(2);
+        assertThat(response.getResponseBody().get("totalPages")).isEqualTo(2);
+        assertThat(response.getResponseBody().get("pageNumber")).isEqualTo(1);
+        assertThat(response.getResponseBody().get("numberOfTransactions")).isEqualTo(1);
     }
 
     @Test
@@ -395,17 +504,21 @@ public class TransactionControllerIntegrationTests {
         String password = "password15";
         HttpHeaders headers = new HttpHeaders();
         headers.setBasicAuth(username, password);
-        HttpEntity<Object> entity = new HttpEntity<>(null, headers);
 
-        ResponseEntity<Map> response = template.exchange(url, HttpMethod.GET, entity, Map.class);
-        System.out.println("Response Status: " + response.getStatusCodeValue());
-        System.out.println("Response Body: " + response.getBody());
+        EntityExchangeResult<Map> response = template.get()
+                .uri(url)
+                .headers(hrs -> {hrs.addAll(headers);})
+                .exchange()
+                .expectBody(Map.class)
+                .returnResult();
+        System.out.println("Response Status: " + response.getStatus().value());
+        System.out.println("Response Body: " + response.getResponseBody());
 
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().get("totalTransactions")).isEqualTo(1);
-        assertThat(response.getBody().get("pageSize")).isEqualTo(10);
-        assertThat(response.getBody().get("totalPages")).isEqualTo(1);
-        assertThat(response.getBody().get("pageNumber")).isEqualTo(0);
-        assertThat(response.getBody().get("numberOfTransactions")).isEqualTo(1);
+        assertThat(response.getStatus().value()).isEqualTo(200);
+        assertThat(response.getResponseBody().get("totalTransactions")).isEqualTo(1);
+        assertThat(response.getResponseBody().get("pageSize")).isEqualTo(10);
+        assertThat(response.getResponseBody().get("totalPages")).isEqualTo(1);
+        assertThat(response.getResponseBody().get("pageNumber")).isEqualTo(0);
+        assertThat(response.getResponseBody().get("numberOfTransactions")).isEqualTo(1);
     }
 }
